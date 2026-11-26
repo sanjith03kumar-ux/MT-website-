@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>try{if(/[?&]view=cafe\b/.test(location.search))document.documentElement.className+=' cafe-only';}catch(e){}</script>
+<style>
+/* Café-only mode (?view=cafe): used by the MAMA ROMA Caffe Google listing. Hides every link back to the restaurant/bar pages. */
+.cafe-only #cafe-page .back-btn,
+.cafe-only #cafe-page a[onclick*="showPage('main')"],
+.cafe-only #cafe-page a[onclick*="showPage('bar')"],
+.cafe-only #cafe-page li:has(a[onclick*="showPage('main')"]),
+.cafe-only #cafe-page li:has(a[onclick*="showPage('bar')"]){display:none !important;}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mama Roma | Italian Restaurant, Café & BYOB Sports Bar in Mount Lavinia</title>
 <meta name="description" content="Enjoy 20% off with BOC credit cards or 10% off with BOC debit cards at Mama Roma, valid through 31 December 2026. Visit us in Mount Lavinia.">
@@ -71,7 +80,7 @@
       "@type": "CafeOrCoffeeShop",
       "@id": "https://www.mamaromaitalian.com/#cafe",
       "name": "MAMA ROMA Caffe",
-      "url": "https://www.mamaromaitalian.com/#cafe",
+      "url": "https://www.mamaromaitalian.com/?view=cafe",
       "description": "MAMA ROMA Caffe is the ground floor café of Mama Roma Italian restaurant in Mount Lavinia, serving espresso, pastries, bites and takeaway coffee.",
       "parentOrganization": {"@id": "https://www.mamaromaitalian.com/#restaurant"},
       "telephone": "+94 11 272 0020",
@@ -96,7 +105,7 @@
         "opens": "08:00",
         "closes": "23:00"
       },
-      "hasMenu": "https://www.mamaromaitalian.com/#cafe",
+      "hasMenu": "https://www.mamaromaitalian.com/?view=cafe",
       "sameAs": ["https://share.google/AcTDnPjFt4cBXda2W"]
     },
     {
@@ -3240,6 +3249,7 @@ var BAR_SECTION_OPEN = false;
 
 function showPage(page){
   var pageView;
+  if(isCafeOnly())page='cafe';
   if(page==='bar'){
     if(!BAR_SECTION_OPEN){
       openBarSoon();
@@ -3280,7 +3290,7 @@ function updateCafeSeo(page){
     if(page==='cafe'){
       document.title='MAMA ROMA Caffe | Café in Mount Lavinia, Sri Lanka';
       if(t)t.setAttribute('content','MAMA ROMA Caffe – espresso, pastries, bites and takeaway coffee on the ground floor of Mama Roma Italian restaurant, No. 04 Hotel Road, Mount Lavinia.');
-      if(location.hash!=='#cafe')history.replaceState(null,'','#cafe');
+      if(!isCafeOnly()&&location.hash!=='#cafe')history.replaceState(null,'','#cafe');
     }else if(page==='main'){
       document.title=__mainSeo.title;
       if(t&&__mainSeo.desc)t.setAttribute('content',__mainSeo.desc);
@@ -3288,12 +3298,20 @@ function updateCafeSeo(page){
     }
   }catch(e){}
 }
+function isCafeOnly(){return document.documentElement.classList.contains('cafe-only');}
 window.addEventListener('hashchange',function(){
   if(location.hash==='#cafe')showPage('cafe');
 });
-window.addEventListener('load',function(){
-  if(location.hash==='#cafe')showPage('cafe');
-});
+(function(){
+  function boot(){
+    if(isCafeOnly()||location.hash==='#cafe')showPage('cafe');
+    if(isCafeOnly()){
+      var c=document.querySelector('link[rel="canonical"]');
+      if(c)c.setAttribute('href','https://www.mamaromaitalian.com/?view=cafe');
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
 
 // The slow "Ken Burns" zoom on hero/showcase background videos runs on a
 // continuous CSS animation timeline. When a page view is hidden (display:none)
