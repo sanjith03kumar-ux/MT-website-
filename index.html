@@ -2267,6 +2267,16 @@ h1, h2, h3, h4, h5, h6,
 }
 @media(prefers-reduced-motion:reduce){.mm-modal{transition:opacity .3s ease;transform:none;}}
 </style>
+<style id="perf-boost">
+/* ===== SMOOTHNESS BOOST (no visual change): off-screen sections stop animating ===== */
+.perf-off,.perf-off::before,.perf-off::after,
+.perf-off *,.perf-off *::before,.perf-off *::after{animation-play-state:paused !important;}
+.perf-off .pisa-video-desktop,.perf-off .pisa-video-mobile,.perf-off .bar-hero-video,.perf-off .rooftop-bg,.perf-off .exp-main-img,
+.perf-off .tiramisu-showcase video,.perf-off .coffee-showcase video,.perf-off .tiramisu-image-track,.perf-off .coffee-image-track{will-change:auto !important;}
+/* keep playing media on their own GPU layer so the drift animation doesn't repaint every frame */
+.pisa-video-desktop,.pisa-video-mobile,.bar-hero-video,.rooftop-bg,.exp-main-img,
+.tiramisu-showcase video,.coffee-showcase video{will-change:transform;}
+</style>
 </head>
 <body>
 
@@ -2275,7 +2285,7 @@ h1, h2, h3, h4, h5, h6,
   <div class="preloader-bg"></div>
   <div class="preloader-overlay"></div>
   <div class="preloader-content">
-  <img src="image/logo-transparent.png" alt="Mama Roma" class="preloader-logo">
+  <img decoding="async" src="image/logo-transparent.png" alt="Mama Roma" class="preloader-logo">
   <div class="preloader-bar"><div class="preloader-fill"></div></div>
   <p class="preloader-text">Crafting your Italian experience...</p>
   </div>
@@ -2303,7 +2313,7 @@ h1, h2, h3, h4, h5, h6,
 <nav id="navbar">
   <div class="nav-logo">
     <div class="logo-shine-wrap">
-    <img src="image/logo-transparent.png" alt="Mama Roma">
+    <img decoding="async" src="image/logo-transparent.png" alt="Mama Roma">
   </div>
   </div>
   <ul class="nav-links">
@@ -3187,7 +3197,7 @@ window.addEventListener('scroll',function(){
     var scrollY=window.scrollY;
     navbar.classList.toggle('scrolled',scrollY>70);
     var bg=document.getElementById('pisaBg');
-    if(bg) bg.style.transform='translateY('+(scrollY*0.15)+'px)';
+    if(bg && scrollY<window.innerHeight*2) bg.style.transform='translateY('+(scrollY*0.15)+'px)';
   });
 },{passive:true});
 
@@ -4650,7 +4660,7 @@ function closeMenuModal(){
 </div>
 <div id="eventPosterLightbox" class="event-poster-lightbox" role="dialog" aria-modal="true" aria-label="Event poster" onclick="if(event.target===this)closeExpandedPoster();">
   <button type="button" class="tev-close event-poster-lightbox-close" onclick="closeExpandedPoster()" aria-label="Close enlarged poster"><i class="fa-solid fa-xmark"></i></button>
-  <img id="eventPosterLightboxImg" src="" alt="">
+  <img decoding="async" id="eventPosterLightboxImg" src="" alt="">
 </div>
 
 <!-- BAR & RESTAURANT — "Opening Soon" popup (bar section temporarily closed) -->
@@ -4697,7 +4707,7 @@ function closeMenuModal(){
   <div class="dish-modal-content">
     <button class="dish-modal-close" onclick="closeDishModal()" aria-label="Close"><i class="fas fa-times"></i></button>
     <div class="dish-modal-media">
-      <img id="dishModalImg" src="" alt="">
+      <img decoding="async" id="dishModalImg" src="" alt="">
       <video id="dishModalVideo" muted loop playsinline autoplay style="display:none"></video>
       <div class="dish-modal-shine"></div>
       <div class="dish-modal-steam"><span></span><span></span><span></span><span></span><span></span></div>
@@ -5182,6 +5192,16 @@ video{object-fit:cover;}
 <script>
 /* Parallax on the hero only while the hero is on screen */
 (function(){var bg=document.getElementById('pisaBg');if(bg)window.addEventListener('scroll',function(){if(window.scrollY>window.innerHeight)bg.style.transform='none';},{passive:true});})();
+</script>
+<script id="perf-boost-js">
+(function(){
+  if(!('IntersectionObserver' in window)) return;
+  var sel='#hero,#experience,#menu,#dining,#gallery,#reviews,#location,#reservation,.bar-hero,.rooftop-section,.tiramisu-showcase,.coffee-showcase,.floor-section,.drinks-section,.italian-granite-bg,footer';
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){e.target.classList.toggle('perf-off',!e.isIntersecting);});
+  },{rootMargin:'150px 0px'});
+  document.querySelectorAll(sel).forEach(function(el){io.observe(el);});
+})();
 </script>
 </body>
 </html>
